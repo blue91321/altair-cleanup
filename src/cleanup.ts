@@ -78,6 +78,8 @@ export async function runCleanup(env: Env, scope?: { guildId: string }): Promise
   };
   // Baro's listing is often posted untimed; it is finished after this long.
   const baroMaxAgeSeconds = Number(env.BARO_MAX_AGE_SECONDS || "259200");
+  // Give the worldstate API time to catch up with a freshly posted invasion.
+  const invasionMinAgeSeconds = Number(env.INVASION_MIN_AGE_SECONDS || "900");
   // Fetched once per run; null if the worldstate API is unreachable.
   const activeInvasionNodes = await fetchActiveInvasionNodes(env.WORLDSTATE_PLATFORM || "pc");
 
@@ -144,7 +146,7 @@ export async function runCleanup(env: Env, scope?: { guildId: string }): Promise
           // is still live, so leave it alone.
           !editedRecently(msg, now, recentEditGrace);
         if (!candidate) return { msg, candidate: false, stale: false, rule: "" };
-        const { matched, stale } = decide(msg, now, { graceSeconds, activeInvasionNodes, failsafe, baroMaxAgeSeconds });
+        const { matched, stale } = decide(msg, now, { graceSeconds, activeInvasionNodes, failsafe, baroMaxAgeSeconds, invasionMinAgeSeconds });
         return { msg, candidate: true, stale, rule: matched ?? "unknown" };
       });
 

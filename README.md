@@ -49,7 +49,9 @@ The first classifier that recognizes a message decides whether it's stale.
   summary) carry no timestamp, so staleness is checked against the live
   worldstate API (`api.warframestat.us/<WORLDSTATE_PLATFORM>/invasions`). An
   invasion message is deleted once **any** invasion it references is no longer
-  active (completed or rotated out of the worldstate). If the API is
+  active (completed or rotated out of the worldstate) **and** the message is
+  at least `INVASION_MIN_AGE_SECONDS` old (default 15 min) — the API can lag
+  Altair, so a brand-new invasion may not be listed yet. If the API is
   unreachable, invasion messages are never deleted.
 - `overdue-timestamp` — everything else: stale once the message contains any
   Discord `<t:UNIX>` timestamp at least `STALE_GRACE_SECONDS` (default 120) in
