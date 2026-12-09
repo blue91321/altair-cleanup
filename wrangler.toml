@@ -70,6 +70,12 @@ BARO_MAX_AGE_SECONDS = "259200"
 # api.warframestat.us/<platform>/invasions). One of: pc, ps4, xb1, swi.
 WORLDSTATE_PLATFORM = "pc"
 
+# An invasion message is only deleted once it is at least this old (900 = 15
+# min), on top of its invasion no longer being active. The worldstate API can lag
+# Altair, so a brand-new invasion may not be listed yet and would otherwise be
+# deleted the moment it is posted.
+INVASION_MIN_AGE_SECONDS = "900"
+
 # Safety switch. While "true", the bot logs what it WOULD delete but does not
 # actually delete anything. Set to "false" once you've verified the logs.
 DRY_RUN = "false"

@@ -75,3 +75,32 @@ describe("decide() invasion integration", () => {
     expect(d.stale).toBe(true);
   });
 });
+
+describe("decide() invasion minimum age", () => {
+  const NOW = 1_800_000_000;
+  function aged(ageSec: number) {
+    const msg = m([{ title: "Outer Terminus (Pluto)", thumbnail: INVASION_THUMB }]);
+    msg.timestamp = new Date((NOW - ageSec) * 1000).toISOString();
+    return msg;
+  }
+  const opts = { graceSeconds: 120, activeInvasionNodes: [] as string[], baroMaxAgeSeconds: 259200, invasionMinAgeSeconds: 900 };
+
+  it("keeps a just-posted invasion even if the API doesn't list it yet", () => {
+    const d = decide(aged(60), NOW, opts);
+    expect(d.matched).toBe("invasion");
+    expect(d.stale).toBe(false);
+  });
+
+  it("keeps an invasion just under 15 minutes old", () => {
+    expect(decide(aged(899), NOW, opts).stale).toBe(false);
+  });
+
+  it("deletes once it is 15+ minutes old and no longer active", () => {
+    expect(decide(aged(900), NOW, opts).stale).toBe(true);
+  });
+
+  it("keeps an old invasion that is still active", () => {
+    const d = decide(aged(3600), NOW, { ...opts, activeInvasionNodes: ["Outer Terminus (Pluto)"] });
+    expect(d.stale).toBe(false);
+  });
+});
